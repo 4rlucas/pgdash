@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Por que não compartilhamos o Evangelho?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: rgba(201,168,76,0.15);
+    --dark: #0A0A0A;
+    --dark2: #141414;
+    --dark3: #1E1E1E;
+    --dark4: #252525;
+    --text: #F0EDE8;
+    --text-muted: #888;
+    --border: rgba(201,168,76,0.18);
+    --green: #4CAF50;
+    --blue: #42A5F5;
+    --purple: #AB47BC;
+    --orange: #FF7043;
+    --teal: #26C6DA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px 80px;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(201,168,76,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(201,168,76,0.05) 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  h1 span { color: var(--gold); }
+
+  .divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto;
+  }
+
+  /* Live badge */
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(76,175,80,0.1);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #81C784;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: #4CAF50;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  /* Stats top */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 32px;
+    animation: fadeUp 0.7s ease 0.1s both;
+  }
+
+  .stat-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* Grid de gráficos */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto 24px;
+  }
+
+  .grid-full {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+  }
+
+  .chart-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  .chart-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .chart-card .chart-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .chart-wrap.bar-wrap { height: 240px; }
+  .chart-wrap.radar-wrap { height: 300px; }
+  .chart-wrap.pie-wrap { height: 260px; }
+  .chart-wrap.heatmap-wrap { height: auto; }
+
+  /* Heatmap */
+  .heatmap-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .heatmap-table th {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .heatmap-table td {
+    padding: 5px 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    min-width: 36px;
+  }
+
+  .heatmap-table .row-label {
+    text-align: left;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    padding-right: 12px;
+    white-space: nowrap;
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Ranking */
+  .ranking-list { list-style: none; }
+
+  .ranking-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .ranking-item:last-child { border-bottom: none; }
+
+  .rank-pos {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--dark4);
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .rank-pos.top1 { color: var(--gold); }
+  .rank-pos.top2 { color: #B0BEC5; }
+  .rank-pos.top3 { color: #A07848; }
+
+  .rank-bar-wrap {
+    flex: 1;
+  }
+
+  .rank-name {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--text);
+  }
+
+  .rank-bar-bg {
+    height: 6px;
+    background: var(--dark3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .rank-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .rank-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* Loading */
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Dashboard ao Vivo</div>
+  <h1>Por que não compartilhamos <span>o Evangelho?</span></h1>
+  <div class="divider"></div>
+  <div class="live-badge"><div class="live-dot"></div>Atualizando em tempo real</div>
+</header>
+
+<!-- Stats -->
+<div class="stats-row" id="statsRow">
+  <div class="stat-card">
+    <div class="stat-number" id="statTotal">—</div>
+    <div class="stat-label">Respostas</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statMedia">—</div>
+    <div class="stat-label">Média Geral</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statMaior">—</div>
+    <div class="stat-label">Maior Barreira</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" id="statMenor">—</div>
+    <div class="stat-label">Menor Barreira</div>
+  </div>
+</div>
+
+<!-- Row 1: Barras + Radar -->
+<div class="grid">
+  <div class="chart-card">
+    <h3>Média por Barreira</h3>
+    <div class="chart-sub">Escala de 1 a 7</div>
+    <div class="chart-wrap bar-wrap">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Teia das Barreiras</h3>
+    <div class="chart-sub">Visão comparativa em radar</div>
+    <div class="chart-wrap radar-wrap">
+      <canvas id="radarChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Row 2: Pizza + Ranking -->
+<div class="grid">
+  <div class="chart-card">
+    <h3>Distribuição das Médias</h3>
+    <div class="chart-sub">Proporção entre barreiras</div>
+    <div class="chart-wrap pie-wrap">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Ranking das Barreiras</h3>
+    <div class="chart-sub">Ordenado por média</div>
+    <ul class="ranking-list" id="rankingList">
+      <div class="loading"><div class="spinner"></div>Carregando...</div>
+    </ul>
+  </div>
+</div>
+
+<!-- Row 3: Heatmap -->
+<div class="grid-full">
+  <div class="chart-card">
+    <h3>Mapa de Calor — Distribuição de Votos</h3>
+    <div class="chart-sub">Quantidade de pessoas por nota (1–7) em cada barreira</div>
+    <div class="chart-wrap heatmap-wrap">
+      <table class="heatmap-table" id="heatmapTable">
+        <div class="loading"><div class="spinner"></div>Carregando...</div>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://sguougbizihqekrmdjcb.supabase.co';
+  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNndW91Z2JpemlocWVrcm1kamNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2ODUyMjcsImV4cCI6MjA5NjI2MTIyN30.ifGl3UJRO6xY48nfZVXckNkAGVceQdQLXUEIZ94YzSw';
+
+  const PERGUNTAS = [
+    { key: 'medo_rejeicao',        label: 'Medo da Rejeição',            short: 'Rejeição' },
+    { key: 'falta_preparo',        label: 'Falta de Preparo',            short: 'Preparo' },
+    { key: 'conformismo_espiritual', label: 'Conformismo Espiritual',    short: 'Conformismo' },
+    { key: 'vergonha_identidade',  label: 'Vergonha de se Identificar',  short: 'Vergonha' },
+    { key: 'falta_compaixao',      label: 'Falta de Compaixão',          short: 'Compaixão' },
+  ];
+
+  const COLORS = ['#C9A84C', '#42A5F5', '#AB47BC', '#FF7043', '#26C6DA'];
+
+  let barChart, radarChart, pieChart;
+
+  // ─── Busca dados ───────────────────────────────────────
+  async function fetchData() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/avaliacoes_evangelismo?select=*`, {
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`
+      }
+    });
+    return res.json();
+  }
+
+  // ─── Calcula médias e distribuições ───────────────────
+  function calcStats(data) {
+    const medias = {};
+    const dists = {}; // { key: { 1:0, 2:0, ..., 7:0 } }
+
+    PERGUNTAS.forEach(p => {
+      const vals = data.map(r => r[p.key]).filter(v => v != null);
+      medias[p.key] = vals.length ? vals.reduce((a,b) => a+b, 0) / vals.length : 0;
+      dists[p.key] = { 1:0,2:0,3:0,4:0,5:0,6:0,7:0 };
+      vals.forEach(v => dists[p.key][v]++);
+    });
+
+    return { medias, dists };
+  }
+
+  // ─── Atualiza UI ───────────────────────────────────────
+  function updateStats(data, medias) {
+    document.getElementById('statTotal').textContent = data.length;
+
+    const allMedias = PERGUNTAS.map(p => medias[p.key]);
+    const mediaGeral = allMedias.reduce((a,b)=>a+b,0)/allMedias.length;
+    document.getElementById('statMedia').textContent = mediaGeral.toFixed(1);
+
+    const maxIdx = allMedias.indexOf(Math.max(...allMedias));
+    const minIdx = allMedias.indexOf(Math.min(...allMedias));
+    document.getElementById('statMaior').textContent = PERGUNTAS[maxIdx].short;
+    document.getElementById('statMenor').textContent = PERGUNTAS[minIdx].short;
+  }
+
+  function updateBarChart(medias) {
+    const labels = PERGUNTAS.map(p => p.short);
+    const vals = PERGUNTAS.map(p => +medias[p.key].toFixed(2));
+
+    if (barChart) {
+      barChart.data.datasets[0].data = vals;
+      barChart.update('active');
+      return;
+    }
+
+    barChart = new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          data: vals,
+          backgroundColor: COLORS.map(c => c + '33'),
+          borderColor: COLORS,
+          borderWidth: 2,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            min: 0, max: 7,
+            ticks: { color: '#888', font: { size: 11 }, stepSize: 1 },
+            grid: { color: 'rgba(255,255,255,0.05)' },
+            border: { color: 'rgba(255,255,255,0.1)' }
+          },
+          x: {
+            ticks: { color: '#ccc', font: { size: 11, weight: '700' } },
+            grid: { display: false },
+            border: { color: 'rgba(255,255,255,0.1)' }
+          }
+        }
+      }
+    });
+  }
+
+  function updateRadarChart(medias) {
+    const labels = PERGUNTAS.map(p => p.short);
+    const vals = PERGUNTAS.map(p => +medias[p.key].toFixed(2));
+
+    if (radarChart) {
+      radarChart.data.datasets[0].data = vals;
+      radarChart.update('active');
+      return;
+    }
+
+    radarChart = new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels,
+        datasets: [{
+          data: vals,
+          backgroundColor: 'rgba(201,168,76,0.12)',
+          borderColor: '#C9A84C',
+          borderWidth: 2,
+          pointBackgroundColor: '#C9A84C',
+          pointBorderColor: '#C9A84C',
+          pointRadius: 5,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          r: {
+            min: 0, max: 7,
+            ticks: { color: '#666', font: { size: 10 }, stepSize: 1, backdropColor: 'transparent' },
+            grid: { color: 'rgba(255,255,255,0.07)' },
+            angleLines: { color: 'rgba(255,255,255,0.07)' },
+            pointLabels: { color: '#ccc', font: { size: 11, weight: '700' } }
+          }
+        }
+      }
+    });
+  }
+
+  function updatePieChart(medias) {
+    const labels = PERGUNTAS.map(p => p.short);
+    const vals = PERGUNTAS.map(p => +medias[p.key].toFixed(2));
+
+    if (pieChart) {
+      pieChart.data.datasets[0].data = vals;
+      pieChart.update('active');
+      return;
+    }
+
+    pieChart = new Chart(document.getElementById('pieChart'), {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data: vals,
+          backgroundColor: COLORS.map(c => c + '99'),
+          borderColor: COLORS,
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '55%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: '#aaa',
+              font: { size: 11, weight: '700' },
+              padding: 14,
+              boxWidth: 12,
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function updateRanking(medias) {
+    const sorted = [...PERGUNTAS]
+      .map(p => ({ ...p, media: medias[p.key] }))
+      .sort((a,b) => b.media - a.media);
+
+    const max = sorted[0].media;
+    const list = document.getElementById('rankingList');
+    list.innerHTML = sorted.map((p, i) => `
+      <li class="ranking-item">
+        <div class="rank-pos ${i===0?'top1':i===1?'top2':i===2?'top3':''}">${i+1}</div>
+        <div class="rank-bar-wrap">
+          <div class="rank-name">${p.label}</div>
+          <div class="rank-bar-bg">
+            <div class="rank-bar-fill" style="width:${(p.media/7)*100}%;background:${COLORS[PERGUNTAS.indexOf(PERGUNTAS.find(q=>q.key===p.key))]}"></div>
+          </div>
+        </div>
+        <div class="rank-score">${p.media.toFixed(1)}</div>
+      </li>
+    `).join('');
+  }
+
+  function updateHeatmap(dists) {
+    const table = document.getElementById('heatmapTable');
+    const maxVal = Math.max(...PERGUNTAS.flatMap(p => Object.values(dists[p.key])));
+
+    function cellColor(val, max) {
+      if (max === 0 || val === 0) return 'background:var(--dark3);color:var(--text-muted)';
+      const ratio = val / max;
+      const alpha = 0.1 + ratio * 0.85;
+      return `background:rgba(201,168,76,${alpha.toFixed(2)});color:${ratio > 0.5 ? '#0D0D0D' : '#F0EDE8'}`;
+    }
+
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th style="text-align:left">Barreira</th>
+          ${[1,2,3,4,5,6,7].map(n => `<th>${n}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${PERGUNTAS.map(p => `
+          <tr>
+            <td class="row-label">${p.label}</td>
+            ${[1,2,3,4,5,6,7].map(n => `
+              <td style="${cellColor(dists[p.key][n], maxVal)}">${dists[p.key][n] || ''}</td>
+            `).join('')}
+          </tr>
+        `).join('')}
+      </tbody>
+    `;
+  }
+
+  // ─── Render principal ─────────────────────────────────
+  async function render() {
+    const data = await fetchData();
+    if (!data || data.length === 0) return;
+    const { medias, dists } = calcStats(data);
+    updateStats(data, medias);
+    updateBarChart(medias);
+    updateRadarChart(medias);
+    updatePieChart(medias);
+    updateRanking(medias);
+    updateHeatmap(dists);
+  }
+
+  // ─── Realtime via Supabase ────────────────────────────
+  function connectRealtime() {
+    const ws = new WebSocket(
+      `wss://sguougbizihqekrmdjcb.supabase.co/realtime/v1/websocket?apikey=${SUPABASE_KEY}&vsn=1.0.0`
+    );
+
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ topic: 'realtime:public:avaliacoes_evangelismo', event: 'phx_join', payload: {}, ref: '1' }));
+    };
+
+    ws.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.event === 'INSERT' || msg.event === 'UPDATE' || msg.event === 'DELETE') {
+        render();
+      }
+      // heartbeat
+      if (msg.event === 'heartbeat') {
+        ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: null }));
+      }
+    };
+
+    ws.onclose = () => setTimeout(connectRealtime, 3000);
+  }
+
+  // ─── Init ─────────────────────────────────────────────
+  render();
+  connectRealtime();
+
+  // Fallback polling a cada 10s
+  setInterval(render, 10000);
+</script>
+</body>
+</html>
