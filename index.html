@@ -387,9 +387,8 @@
     <h3>Mapa de Calor — Distribuição de Votos</h3>
     <div class="chart-sub">Quantidade de pessoas por nota (1–7) em cada barreira</div>
     <div class="chart-wrap heatmap-wrap">
-      <table class="heatmap-table" id="heatmapTable">
-        <div class="loading"><div class="spinner"></div>Carregando...</div>
-      </table>
+      <div id="heatmapLoading" class="loading"><div class="spinner"></div>Carregando...</div>
+      <table class="heatmap-table" id="heatmapTable" style="display:none"></table>
     </div>
   </div>
 </div>
@@ -596,7 +595,10 @@
   }
 
   function updateHeatmap(dists) {
+    const loading = document.getElementById('heatmapLoading');
     const table = document.getElementById('heatmapTable');
+    if (loading) loading.style.display = 'none';
+    table.style.display = 'table';
     const maxVal = Math.max(...PERGUNTAS.flatMap(p => Object.values(dists[p.key])));
 
     function cellColor(val, max) {
